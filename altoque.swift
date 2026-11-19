@@ -642,7 +642,10 @@ func rowInfo(_ indexes: [Index], _ r: UInt64) -> RowInfo? {
 
 // MARK: - Window
 
-final class Win: NSWindow {
+/// A non-activating panel takes the keyboard even when the front app refuses
+/// to give up activation (Edge does this), so the hotkey always lands in the
+/// search field.
+final class Win: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
 
@@ -1348,8 +1351,9 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTableViewD
 
     func buildWindow() {
         window = Win(contentRect: NSRect(x: 0, y: 0, width: 980, height: 580),
-                     styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
+                     styleMask: [.titled, .closable, .resizable, .fullSizeContentView, .nonactivatingPanel],
                      backing: .buffered, defer: false)
+        window.hidesOnDeactivate = false
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         for b in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
